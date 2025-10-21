@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ASCII Art Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🖼️ ASCII Art Generator</h1>
+  <p>Upload an image to convert it into ASCII art.</p>
+  <input type="file" id="file" accept="image/*">
+  <button id="convert">Convert to ASCII</button>
+  <pre id="output"></pre>
+
+  <script>
+  // 👇 改成你 Render 部署後的 Flask API 網址
+  const API_URL = 'https://asciiart-backend.onrender.com';
+
+  document.getElementById('convert').onclick = async () => {
+    const fileInput = document.getElementById('file');
+    const file = fileInput.files[0];
+    if (!file) {
+      alert("Please select an image first!");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    document.getElementById('output').textContent = "Processing... please wait.";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+      if (data.ascii) {
+        document.getElementById('output').textContent = data.ascii;
+      } else {
+        document.getElementById('output').textContent = "Error: " + data.error;
+      }
+    } catch (err) {
+      document.getElementById('output').textContent = "Connection error: " + err.message;
+    }
+  };
+  </script>
+</body>
+</html>
